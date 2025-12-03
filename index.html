@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Battle Explorers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid #00ff00;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        #crosshair::before,
+        #crosshair::after {
+            content: '';
+            position: absolute;
+            background: #00ff00;
+        }
+
+        #crosshair::before {
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            transform: translateY(-50%);
+        }
+
+        #crosshair::after {
+            left: 50%;
+            top: 10%;
+            height: 80%;
+            width: 2px;
+            transform: translateX(-50%);
+        }
+
+        #start-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: all;
+        }
+
+        #start-menu h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+        }
+
+        #start-menu input {
+            padding: 10px;
+            margin: 10px 0;
+            width: 250px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+        }
+
+        #start-menu button {
+            padding: 15px 40px;
+            margin: 10px;
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: 18px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            pointer-events: all;
+            transition: all 0.3s;
+        }
+
+        #start-menu button:hover {
+            background: rgba(0, 255, 0, 0.4);
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #message-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            min-width: 300px;
+        }
+
+        #kill-feed {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            max-width: 300px;
+        }
+
+        .kill-notification {
+            padding: 5px;
+            margin: 5px 0;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #minimap {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        #controls-help {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .stat-bar {
+            margin: 5px 0;
+            height: 20px;
+            background: rgba(255, 0, 0, 0.3);
+            border: 1px solid #00ff00;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: #00ff00;
+            transition: width 0.3s;
+        }
+
+        .stat-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameCanvas"></div>
+    
+    <div id="ui-overlay">
+        <!-- Start Menu -->
+        <div id="start-menu">
+            <h1>🚀 SPACE BATTLE EXPLORERS</h1>
+            <p style="margin: 20px 0;">Enter the battlefield!</p>
+            <input type="text" id="player-name" placeholder="Enter your name" value="Player">
+            <br>
+            <button id="start-button">START GAME</button>
+            <div style="margin-top: 20px; font-size: 14px; text-align: left;">
+                <p><strong>CONTROLS:</strong></p>
+                <p>WASD - Move | Mouse - Look</p>
+                <p>SPACE - Jump | SHIFT - Sprint</p>
+                <p>CLICK - Shoot | E - Interact</p>
+                <p>F - Enter/Exit Ship</p>
+            </div>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="hidden">
+            <div><strong>🚀 SPACE BATTLE EXPLORERS</strong></div>
+            <div id="player-name-display">Player: Pilot</div>
+            <div id="mode-display">Mode: IN SHIP</div>
+            <div id="rank-display">Rank: 1 ⭐</div>
+            <div class="stat-bar">
+                <div class="stat-bar-fill" id="health-bar" style="width: 100%"></div>
+                <div class="stat-label">Health: 100</div>
+            </div>
+            <div class="stat-bar">
+                <div class="stat-bar-fill" id="shield-bar" style="width: 100%; background: #00aaff;"></div>
+                <div class="stat-label">Shield: 100</div>
+            </div>
+            <div id="weapon-display">Weapon: Laser Blaster</div>
+            <div id="ammo-display">Ammo: ∞</div>
+            <div id="score-display">Score: 0</div>
+        </div>
+
+        <!-- Crosshair -->
+        <div id="crosshair" class="hidden"></div>
+
+        <!-- Kill Feed -->
+        <div id="kill-feed" class="hidden"></div>
+
+        <!-- Minimap -->
+        <canvas id="minimap" class="hidden"></canvas>
+
+        <!-- Controls Help -->
+        <div id="controls-help" class="hidden">
+            <strong>CONTROLS</strong><br>
+            <span id="mode-controls"></span>
+        </div>
+
+        <!-- Message Overlay -->
+        <div id="message-overlay" class="hidden"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/NetworkManager.js"></script>
+    <script src="js/Player.js"></script>
+    <script src="js/Weapon.js"></script>
+    <script src="js/Chest.js"></script>
+    <script src="js/SpaceShip.js"></script>
+    <script src="js/Environment.js"></script>
+    <script src="js/AudioManager.js"></script>
+    <script src="js/Game.js"></script>
+</body>
+</html>

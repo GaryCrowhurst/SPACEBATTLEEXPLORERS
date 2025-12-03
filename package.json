@@ -1,0 +1,27 @@
+{
+  "name": "space-battle-explorers",
+  "version": "1.0.0",
+  "description": "A multiplayer space-themed shooting game with ship and ground combat",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8000 -o",
+    "dev": "http-server -p 8000"
+  },
+  "keywords": [
+    "game",
+    "space",
+    "shooter",
+    "multiplayer",
+    "threejs",
+    "webgl"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/space-battle-explorers.git"
+  }
+}
